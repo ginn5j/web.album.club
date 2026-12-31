@@ -200,7 +200,7 @@ pnpm test          # run test suite
 src/
 ├── types/               # TypeScript interfaces (album, member, discussion, wishlist)
 ├── data/                # Static content (changelog)
-├── constants/config.ts  # MusicBrainz URLs and timing constants; legacy GitHub path helpers (used by github/ lib)
+├── constants/config.ts  # MusicBrainz / Cover Art Archive URLs and timing constants
 ├── lib/
 │   ├── backends/        # BackendProvider interface + Supabase implementation
 │   │   ├── types.ts         # StorageProvider, RealtimeProvider, BackendProvider
@@ -238,8 +238,8 @@ supabase/
 │   ├── 005_role_protection.sql # Column-restricted member grants (role escalation fix)
 │   └── 006_cover_art_assets.sql # Cover art path setting for Jekyll publishing
 └── migration/
-    ├── grant_migration.sql   # Run before /migrate — temporary service_role access
-    ├── revoke_migration.sql  # Run after /migrate — removes service_role access
+    ├── grant_migration.sql   # Temporary service_role access for the one-time data migration
+    ├── revoke_migration.sql  # Removes that service_role access afterwards
     └── drop_invites.sql      # Removes the legacy invites table from early deployments
 ```
 

@@ -25,7 +25,7 @@ Album Club is a SPA where small groups listen to music together. Members private
 **Backend: Supabase** (Postgres + Auth + Realtime). The browser talks to Supabase with the anon key; Row-Level Security enforces all access rules. There is no app server.
 
 - **Auth:** email magic link only (`src/lib/auth/AuthContext.tsx`). A row in the `members` table = club membership, created during in-app onboarding. New-user admission is controlled by the Supabase "Disable sign ups" dashboard setting (invite-only via admin console when on) — the app itself does not gate membership.
-- **Storage:** all reads/writes go through the `StorageProvider` interface (`src/lib/backends/types.ts`); `src/lib/backends/supabase/` is the only implementation. Components never import the Supabase client directly (except AuthContext for auth).
+- **Storage:** all reads/writes go through the `StorageProvider` interface (`src/lib/backends/types.ts`); `src/lib/backends/supabase/` is the only implementation. Outside that directory, only the auth code in `src/lib/auth/` (`AuthContext.tsx`, `providers/emailMagicLink.ts`) imports the Supabase client directly.
 - **Realtime:** `postgres_changes` subscriptions on `albums` and `reveals` (no polling).
 - **GitHub API:** used only for optional Jekyll blog publishing (`PublishButton.tsx` → `src/lib/github/files.ts`, `createCommitOnBranch` GraphQL mutation). Each member's publish PAT is stored in `member_settings`.
 
@@ -80,4 +80,4 @@ Album Club is a SPA where small groups listen to music together. Members private
 
 ## Deployment
 
-CI (`.github/workflows/deploy.yml`) runs on push to `main`: lint → tests → build → copy `dist/` to the GitHub Pages repo (`ginn5j/ginn5j.github.io`, directory `album-club`). `VITE_BASE_URL=/album-club` sets the Vite base path; `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` come from repo secrets.
+Pull requests to `main` run `.github/workflows/ci.yml`: lint → tests → build, no deploy. Pushes to `main` (or a manual dispatch) run `.github/workflows/deploy.yml`: lint → tests → build → copy `dist/` to the GitHub Pages repo (`ginn5j/ginn5j.github.io`, directory `album-club`). `VITE_BASE_URL=/album-club` sets the Vite base path; `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` come from repo secrets.
