@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react'
 import { DiscussionPage } from '../DiscussionPage'
 import { backend } from '../../lib/backends'
 import type { CurrentAlbum } from '../../types/album'
@@ -140,5 +140,24 @@ describe('DiscussionPage merge flow', () => {
     await waitFor(() => expect(storage.createDiscussion).toHaveBeenCalledTimes(1))
     const merged = storage.createDiscussion.mock.calls[0][0]
     expect(merged.members.Bob.notes).toBe('recovered')
+  })
+
+  it('does not record a discussion for a new album picked while a revealed one is open', async () => {
+    storage.getRevealForAlbum.mockImplementation(async (albumId) =>
+      albumId === 'album-1' ? { userId: 'u2', revealedAt: '2026-06-10T00:00:00Z' } : null,
+    )
+    storage.getDiscussion.mockImplementation(async (albumId) =>
+      albumId === 'album-1' ? existingDiscussion : null,
+    )
+
+    const { rerender } = render(<DiscussionPage currentAlbum={currentAlbum} members={members} />)
+    expect(await screen.findByText('existing snapshot note')).toBeTruthy()
+
+    rerender(<DiscussionPage currentAlbum={{ ...currentAlbum, id: 'album-2' }} members={members} />)
+    expect(await screen.findByText('Reveal All Choices')).toBeTruthy()
+    await act(async () => {})
+
+    expect(storage.getDiscussion).not.toHaveBeenCalledWith('album-2')
+    expect(storage.createDiscussion).not.toHaveBeenCalled()
   })
 })

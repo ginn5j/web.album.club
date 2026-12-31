@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: '2026-12-30',
+    title: 'New album no longer appears as discussed',
+    items: [
+      'Picking a new album while someone still had the last reveal open no longer adds an empty discussion for the new album to the archive',
+    ],
+  },
+  {
     date: '2026-11-13',
     title: 'Cover art saved with published posts',
     items: [
